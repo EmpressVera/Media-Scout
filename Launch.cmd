@@ -1,10 +1,3 @@
 @echo off
-setlocal
-cd /d "%~dp0"
-if not exist ".venv\Scripts\python.exe" (
-    echo Run Setup.cmd first.
-    pause
-    exit /b 1
-)
-".venv\Scripts\python.exe" -m media_scout
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0launch.ps1" -Console
 if errorlevel 1 pause

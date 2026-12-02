@@ -4,6 +4,7 @@ import io
 import json
 import os
 import queue
+import subprocess
 import threading
 import time
 import tkinter as tk
@@ -175,7 +176,10 @@ class App:
 
         main = tk.Frame(window, bg=BACKGROUND)
         main.pack(side="left", fill="both", expand=True, padx=26, pady=23)
-        self.label(main, "Search your media", size=25, bold=True).pack(anchor="w")
+        header = tk.Frame(main, bg=BACKGROUND)
+        header.pack(fill="x")
+        self.label(header, "Search your media", size=25, bold=True).pack(side="left")
+        self.button(header, "Update Media Scout", self.update_app).pack(side="right")
         self.label(main, "Describe what you want to find, or search with a reference image.", color=MUTED).pack(
             anchor="w", pady=(3, 15))
         search = tk.Frame(main, bg=BACKGROUND)
@@ -324,6 +328,35 @@ class App:
         if self.last_query:
             self.start(*self.last_query)
 
+    def update_app(self):
+        if self.busy:
+            return
+        self.busy = True
+        for control in self.controls:
+            control.state(["disabled"])
+        self.status.set("Checking for updates and preparing the new version…")
+        self.progress.start()
+
+        def update():
+            try:
+                source = Path(__file__).resolve().parents[1]
+                result = subprocess.run(
+                    ["cmd.exe", "/d", "/c", "Update.cmd", "--from-app"],
+                    cwd=source, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                    errors="replace", creationflags=subprocess.CREATE_NO_WINDOW,
+                )
+                lines = result.stdout.strip().splitlines()
+                if result.returncode == 0 and "MEDIA_SCOUT_UPDATED" in lines:
+                    self.events.put(("updated", None))
+                elif result.returncode == 0 and "MEDIA_SCOUT_CURRENT" in lines:
+                    self.events.put(("update-current", None))
+                else:
+                    self.events.put(("update-error", "\n".join(lines[-14:])[-1600:]))
+            except OSError as error:
+                self.events.put(("update-error", str(error)))
+
+        threading.Thread(target=update, daemon=True).start()
+
     def poll(self):
         for _ in range(30):
             try:
@@ -341,11 +374,20 @@ class App:
                 self.cancel_button.state(["disabled"])
                 for control in self.controls:
                     control.state(["!disabled"])
+                self.progress.stop()
                 self.progress["value"] = 0
                 if event == "scan":
                     self.scan_finished(*value)
                 elif event == "results":
                     self.show_results(*value)
+                elif event == "updated":
+                    self.close()
+                    return
+                elif event == "update-current":
+                    self.status.set("Media Scout is up to date.")
+                elif event == "update-error":
+                    self.status.set("Update failed. You can keep using this version.")
+                    messagebox.showerror("Media Scout update failed", value or self.status.get(), parent=self.window)
                 else:
                     message = value.splitlines()[0]
                     self.status.set(message[:240])
@@ -467,4 +509,8 @@ def main():
     os.environ["HF_MODULES_CACHE"] = str(data / "model-code")
     window = tk.Tk()
     App(window, data)
+    ready = os.environ.get("MEDIA_SCOUT_READY_FILE")
+    if ready:
+        window.update_idletasks()
+        Path(ready).touch()
     window.mainloop()

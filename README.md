@@ -5,17 +5,19 @@ Media Scout is a Windows desktop app that searches a local folder of images and 
 ## Set up on Windows
 
 1. Install [64-bit Python 3.13](https://www.python.org/downloads/windows/) with Tcl/Tk and the `py` launcher. Python 3.12 also works for setup. If Python is managed by the Python Install Manager, `py install 3.13` installs the 3.13 runtime.
-2. Clone this project with Git or extract its source ZIP to a writable folder. Double-click `Setup.cmd` for a CPU installation. It installs the app dependencies into `.venv` beside the source.
-```powershell
-git clone https://github.com/EmpressVera/Media-Scout Media-Scout
-```
-4. Have a complete [Mistral Clipstral model folder](https://huggingface.co/mistralai/Mistral-Multimodal-Embed-1B) ready. If you already have the model, use that folder. Otherwise, with the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/en/guides/cli) installed, run the following in PowerShell.
+2. Clone this project with Git or extract its source ZIP to a writable folder. Open **Media Scout.vbs** once. It creates the **Media Scout** desktop and Start menu shortcuts and installs the app's Python packages. If setup asks you to fix something, open Media Scout again afterward. Setup retries until it finishes.
+
+   ```powershell
+   git clone https://github.com/EmpressVera/Media-Scout Media-Scout
+   ```
+
+3. Have a complete [Mistral Clipstral model folder](https://huggingface.co/mistralai/Mistral-Multimodal-Embed-1B) ready. If you already have the model, use that folder. Otherwise, with the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/en/guides/cli) installed, run the following in PowerShell.
 
    ```powershell
    hf download mistralai/Mistral-Multimodal-Embed-1B --local-dir "$env:USERPROFILE\Models\Clipstral"
    ```
 
-5. Double-click `Launch.cmd`. Choose the folder containing `model.safetensors` as the model folder and pick a media folder. Select **Scan or refresh folder**, then search by description or choose **Search by image**.
+4. Open **Media Scout** from the desktop or Start menu. To pin it, search for **Media Scout** in Start and choose **Pin to taskbar**. In the app, choose the folder containing `model.safetensors`, pick a media folder, and select **Scan or refresh folder**.
 
 Setup requires internet access. After setup, model loading, indexing, and search run locally. Clipstral executes Python code from the selected model directory, so use the official download or a copy you trust. The app saves folder settings, embeddings, and thumbnails under `%LOCALAPPDATA%\MediaScout`. You can override that path with `MEDIA_SCOUT_DATA`.
 
@@ -33,9 +35,9 @@ The setup summary prints `CUDA available:`. In the app, **Auto** uses CUDA when 
 
 For one-click updates, get the app by cloning the repository once. Use **Code → Open with GitHub Desktop** on the repository page, then select **Clone**. Install [Git for Windows](https://git-scm.com/download/win) so the updater can use `git`. Sign in with an account that has access if the repository is private.
 
-When you want an update, close Media Scout and double-click **Update.cmd** in the app folder. It downloads the latest source from the checkout's GitHub branch and opens Media Scout. Dependency setup runs when needed and reuses your previous CPU or CUDA selection. Use **Launch.cmd** for everyday starts.
+Select **Update Media Scout** in the app to check for a newer version and restart into it when ready. Media Scout prepares the new version separately and starts it before switching. If fetching, setup, or startup fails, the app shows the error and keeps the currently installed version available. Choose **Update Media Scout** again whenever you're ready to retry. Updates preserve the selected PyTorch download source and use the same model folder, media folder, and index.
 
-If you originally extracted a ZIP, your model folder, media folder, and saved index can carry over to a GitHub checkout on the same PC. They are stored independently of the app folder. Run setup once in the checkout, using the same CUDA option if applicable.
+If you originally extracted a ZIP, your model folder, media folder, and saved index can carry over to a GitHub checkout on the same PC. They are stored independently of the app folder. The `Launch.cmd`, `Setup.cmd`, and `Update.cmd` files are available for troubleshooting and manual setup.
 
 ## Using the index
 

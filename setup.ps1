@@ -2,11 +2,22 @@
 param(
     [string]$PythonExecutable,
     [string]$TorchIndex = 'https://download.pytorch.org/whl/cpu',
-    [switch]$IfNeeded
+    [switch]$IfNeeded,
+    [string]$EnvironmentDirectory = (Join-Path $PSScriptRoot '.venv')
 )
 
 $ErrorActionPreference = 'Stop'
-$venv = Join-Path $PSScriptRoot '.venv'
+. (Join-Path $PSScriptRoot 'runtime.ps1')
+if (!$PSBoundParameters.ContainsKey('EnvironmentDirectory')) {
+    $release = Get-ScoutRelease $PSScriptRoot
+    if ($release.Version -ne 'root') {
+        $source = Get-ScoutVersionDirectory $PSScriptRoot $release.Version
+        $PSBoundParameters['EnvironmentDirectory'] = Get-ScoutEnvironment $PSScriptRoot $release
+        & (Join-Path $source 'setup.ps1') @PSBoundParameters
+        exit $LASTEXITCODE
+    }
+}
+$venv = $EnvironmentDirectory
 $venvPython = Join-Path $venv 'Scripts\python.exe'
 $indexRecord = Join-Path $venv 'torch-index.txt'
 $setupRecord = Join-Path $venv 'setup-stamp.txt'
@@ -15,9 +26,7 @@ $previousIndex = if (Test-Path -LiteralPath $indexRecord) { (Get-Content -Litera
 if ($IfNeeded -and $previousIndex -and !$PSBoundParameters.ContainsKey('TorchIndex')) {
     $TorchIndex = $previousIndex
 }
-$setupHash = (Get-FileHash -LiteralPath $PSCommandPath).Hash
-$requirementsHash = (Get-FileHash -LiteralPath $requirements).Hash
-$setupStamp = "$setupHash $requirementsHash $TorchIndex"
+$setupStamp = Get-ScoutSetupStamp $PSScriptRoot $TorchIndex
 if ($IfNeeded -and (Test-Path -LiteralPath $venvPython) -and (Test-Path -LiteralPath $setupRecord) -and
     (Get-Content -LiteralPath $setupRecord -Raw).Trim() -eq $setupStamp) {
     return
@@ -79,4 +88,4 @@ Invoke-Checked $venvPython @('-m', 'pip', 'install', '-r', $requirements)
 Invoke-Checked $venvPython @('-m', 'pip', 'check')
 Invoke-Checked $venvPython @('-c', "import tkinter, torch, torchvision, transformers, cv2; print('CUDA available:', torch.cuda.is_available())")
 Set-Content -LiteralPath $setupRecord -Value $setupStamp -Encoding UTF8
-Write-Host 'Setup complete. Double-click Launch.cmd to open Media Scout.'
+Write-Host 'Media Scout setup is complete.'
