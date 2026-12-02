@@ -6,13 +6,16 @@ Media Scout is a Windows desktop app that searches a local folder of images and 
 
 1. Install [64-bit Python 3.13](https://www.python.org/downloads/windows/) with Tcl/Tk and the `py` launcher. Python 3.12 also works for setup. If Python is managed by the Python Install Manager, `py install 3.13` installs the 3.13 runtime.
 2. Clone this project with Git or extract its source ZIP to a writable folder. Double-click `Setup.cmd` for a CPU installation. It installs the app dependencies into `.venv` beside the source.
-3. Have a complete [Mistral Clipstral model folder](https://huggingface.co/mistralai/Mistral-Multimodal-Embed-1B) ready. If you already have the model, use that folder. Otherwise, with the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/en/guides/cli) installed, run the following in PowerShell.
+```powershell
+git clone https://github.com/EmpressVera/Media-Scout Media-Scout
+```
+4. Have a complete [Mistral Clipstral model folder](https://huggingface.co/mistralai/Mistral-Multimodal-Embed-1B) ready. If you already have the model, use that folder. Otherwise, with the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/en/guides/cli) installed, run the following in PowerShell.
 
    ```powershell
    hf download mistralai/Mistral-Multimodal-Embed-1B --local-dir "$env:USERPROFILE\Models\Clipstral"
    ```
 
-4. Double-click `Launch.cmd`. Choose the folder containing `model.safetensors` as the model folder and pick a media folder. Select **Scan or refresh folder**, then search by description or choose **Search by image**.
+5. Double-click `Launch.cmd`. Choose the folder containing `model.safetensors` as the model folder and pick a media folder. Select **Scan or refresh folder**, then search by description or choose **Search by image**.
 
 Setup requires internet access. After setup, model loading, indexing, and search run locally. Clipstral executes Python code from the selected model directory, so use the official download or a copy you trust. The app saves folder settings, embeddings, and thumbnails under `%LOCALAPPDATA%\MediaScout`. You can override that path with `MEDIA_SCOUT_DATA`.
 
