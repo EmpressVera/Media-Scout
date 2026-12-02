@@ -1,3 +1,5 @@
+# Installation instructions assume you have no idea what you're doing, so everything is laid out in order of how you'll need it. If you can't figure it out past that, you know where to find me.
+
 # Media Scout
 
 Media Scout is a Windows desktop app that searches a local folder of images and videos with Mistral Clipstral. Describe what you want to find or pick a reference image, then open the strongest matches from the results grid.
@@ -14,7 +16,7 @@ These steps are for 64-bit Windows on an Intel or AMD PC. Use PowerShell for the
 py -3.13 -c "import sys, tkinter, venv; print(sys.version); print('64-bit:', sys.maxsize > 2**32)"
 ```
 
-On a fresh PC, install the [Python Install Manager](https://www.python.org/downloads/windows/), open a new PowerShell window, and run `py install 3.13`. Then repeat the check above. A traditional Python installer also works with **Tcl/Tk** and the **Python launcher** enabled. If you have a compatible Python at a custom path, run `Setup.cmd` from the app folder with `-PythonExecutable 'C:\Path\To\python.exe'` once.
+If you haven't already, install the [Python Install Manager](https://www.python.org/downloads/windows/), open a new PowerShell window, and run `py install 3.13`. Then repeat the check above. A traditional Python installer also works with **Tcl/Tk** and the **Python launcher** enabled. If you have a compatible Python at a custom path, run `Setup.cmd` from the app folder with `-PythonExecutable 'C:\Path\To\python.exe'` once.
 
 ### 2. Get Media Scout
 
@@ -27,8 +29,6 @@ Set-Location $env:USERPROFILE
 git clone https://github.com/EmpressVera/Media-Scout.git
 Set-Location .\Media-Scout
 ```
-
-If the repository is private, sign in when Git prompts you with a GitHub account that has access. If the prompt doesn’t appear, see [GitHub’s instructions for Git Credential Manager](https://docs.github.com/en/get-started/git-basics/caching-your-github-credentials-in-git). If you’re using a source ZIP, extract it to a writable folder and open the inner folder that contains `Media Scout.vbs`. A ZIP copy can run without Git. In-app updates require a clone.
 
 ### 3. Get the Clipstral model
 
